@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수출 영업 워크벤치 데모</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#e7ecf1;--surface:#fff;--surface-2:#f1f4f7;--panel-solid:#f9fbfc;--shell:#f5f8fbd1;--ink:#141a23;--ink-2:#3b4552;--ink-3:#6b7684;--ink-4:#9aa3ae;--line:#11182712;--line-strong:#1118271f;--navy:#141b2b;--navy-2:#232c40;--lime:#e4f45a;--lime-ink:#3d4400;--ok:#1f9d6b;--ok-soft:#e1f5ec;--warn:#c27c0e;--warn-soft:#fdf1dc;--danger:#d14343;--danger-soft:#fbe6e6;--info:#2f7fd1;--info-soft:#e3effb;--accent:#3b5bdb;--r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-xs:6px;--sh-1:0 1px 2px #141b2b0d,0 1px 1px #141b2b08;--sh-2:0 6px 18px -8px #141b2b29,0 2px 4px #141b2b0a;--sh-3:0 24px 48px -16px #141b2b40,0 4px 10px #141b2b0f;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",NanumGothic,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.45 var(--font);color:var(--ink);background:radial-gradient(1200px 700px at 0% 0%,#f4f7fa 0%,transparent 60%),radial-gradient(900px 600px at 100% 100%,#dfe6ee 0%,transparent 60%),#e7ecf1;-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{display:grid;grid-template-columns:68px 1fr;gap:14px;padding:14px;height:100vh}
+.rail{background:var(--navy);border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--lime);color:var(--navy);font-weight:800;display:grid;place-items:center;font-size:13px;margin-bottom:4px}
+.ri{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#9aa6b8}.ri.on{background:#fff;color:var(--navy)}.ri:hover:not(.on){background:#232c40}
+.rail .gap{flex:1}
+.shell{background:var(--shell);border-radius:var(--r-xl);box-shadow:var(--sh-2);overflow:auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#f5f8fbf2;backdrop-filter:blur(8px);z-index:5}
+.crumb{font-size:14px;color:var(--ink-3);white-space:nowrap}.crumb b{color:var(--ink);font-weight:700}
+.search{flex:1;max-width:560px;margin-left:20px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;color:var(--ink-4)}.search input{border:0;outline:0;flex:1;font:inherit;background:none;color:var(--ink)}.kbd{font-size:11px;border:1px solid var(--line-strong);border-radius:5px;padding:0 5px;color:var(--ink-3)}
+.pill{background:var(--lime);color:var(--lime-ink);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto}
+.fx{font-size:12px;color:var(--ink-3);white-space:nowrap}.fx i{font-style:normal;color:var(--ok);font-size:10px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.page{padding:18px 22px 60px;display:grid;gap:14px}
+.hero{background:var(--navy);border-radius:var(--r-lg);padding:18px 24px 20px;color:#fff}
+.hero .hd{font-size:12px;color:#aeb8c8;display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--navy-2);border-radius:var(--r-md);padding:18px 18px;display:flex;align-items:center;justify-content:space-between;border:1px solid transparent;text-align:left;color:#fff}
+.tile span{font-size:14px;font-weight:600}.tile b{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.tile.on{border-color:var(--lime)}.tile.on b{color:var(--lime)}
+.board{background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-1);overflow:hidden}
+.bh{display:grid;grid-template-columns:170px repeat(5,1fr);background:var(--navy);color:#fff;font-weight:700;font-size:13px}
+.bh div{padding:14px 12px;display:flex;align-items:center;gap:6px;position:relative}.bh div small{color:#8f9bb0;font-weight:500;font-size:11px}
+.bh div:not(:first-child):not(:last-child):after{content:"›";position:absolute;right:6px;color:#6d7890;font-size:16px}
+.row{display:grid;grid-template-columns:170px repeat(5,1fr);border-top:1px solid var(--line)}
+.rh{padding:14px 14px;background:var(--surface-2)}.rh b{font-size:14.5px;display:block;margin-bottom:3px}.rh .s{font-size:11.5px;color:var(--ink-3)}.rh .m{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.chip{display:inline-block;margin-top:8px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:11.5px;border-radius:999px;padding:2px 8px}
+.cell{padding:10px 8px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;min-height:120px}
+.cell .auto{margin-top:auto;font-size:11px;color:var(--ok);display:flex;gap:4px;align-items:center}
+.card{background:#fff;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:10px 10px 8px;text-align:left;box-shadow:var(--sh-1);border-left-width:3px;display:block;width:100%}
+.card.red{border-left-color:var(--danger)}.card.amber{border-left-color:var(--warn)}.card.blue{border-left-color:var(--info)}.card.none{border-left-color:#c9d1da}
+.card .w{font-size:11px;font-weight:600;display:flex;gap:4px;align-items:center}.card.red .w{color:var(--danger)}.card.amber .w{color:var(--warn)}.card.blue .w{color:var(--info)}.card.none .w{color:var(--ink-3)}
+.card .t{font-weight:700;font-size:12.5px;margin:4px 0 8px;line-height:1.35}
+.card .go{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:8px;padding:6px 6px;background:var(--panel-solid);border:1px solid var(--line)}
+.card.sel{border:2px solid var(--navy);border-left-width:3px;padding:9px}.card.sel .go{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card.done{background:var(--ok-soft);border-color:#bfe6d3;border-left-color:var(--ok)}.card.done .w{color:var(--ok)}.card.done .r{font-size:11.5px;color:#2b5d48}
+.detail{grid-column:1/-1;border-top:1px solid var(--line);border-left:4px solid var(--danger);padding:16px 22px 18px;background:#fbfcfd}
+.detail.amber{border-left-color:var(--warn)}.detail.blue{border-left-color:var(--info)}.detail.none{border-left-color:#c9d1da}
+.dm{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-3);flex-wrap:wrap}.dm .st{background:#fff;border:1px solid var(--line-strong);border-radius:6px;padding:2px 8px;color:var(--ink-2);font-weight:600}.dm .due{color:var(--danger);font-weight:600}
+.detail h3{margin:8px 0 10px;font-size:18px;letter-spacing:-.3px}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.flow span{background:var(--surface-2);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--ink-2)}.flow i{color:var(--ink-4);font-style:normal}
+.dg{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}.box .bt{font-size:12px;color:var(--ink-3);margin-bottom:8px;font-weight:600}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}.chk svg{flex:none;margin-top:1px}
+.num{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px}.num b{flex:none;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:1px}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.doc{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px 8px 8px;text-align:left;min-width:200px}.doc:hover{border-color:var(--navy)}
+.doc .k{font-size:10px;font-weight:800;color:#fff;border-radius:5px;padding:3px 5px}.doc .k.pdf{background:#c9302c}.doc .k.xlsx{background:#1d7a46}
+.doc .l{font-weight:700;font-size:12.5px}.doc .f{font-size:11px;color:var(--ink-3)}.doc .in{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:4px}
+.mails{margin-top:12px;display:grid;gap:4px}.mail{display:flex;gap:8px;align-items:center;font-size:12.5px;text-align:left;padding:6px 8px;border-radius:8px}.mail:hover{background:var(--surface-2)}.mail b{white-space:nowrap}.mail .s{color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.mail .a{font-size:11px;color:var(--accent);white-space:nowrap}.mail.sent b:after{content:" ✓";color:var(--ok)}
+.df{display:flex;align-items:center;gap:10px;margin-top:14px}.df .lk{font-size:12.5px;color:var(--ink-2);display:flex;gap:4px;align-items:center}.df .val{font-size:12.5px;color:var(--ink-2);font-weight:600;margin-left:12px}.sp{flex:1}
+.big{background:var(--navy);color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}.big .kb{color:#7f8aa0;font-size:11px;margin-left:8px;display:flex;gap:8px}.big:disabled{opacity:.6}
+.alt{background:#fff;border:1px solid var(--line-strong);border-radius:999px;padding:11px 18px;font-weight:600}
+.prog{font-size:12.5px;color:var(--accent);font-weight:600}
+.donebar{display:flex;gap:10px;align-items:center;background:var(--ok-soft);border-radius:var(--r-md);padding:10px 14px;margin-top:14px;color:#21664a;font-weight:600}.donebar .u{margin-left:auto;font-weight:600;color:var(--ink-2);background:#fff;border-radius:999px;padding:5px 12px}
+.split{display:grid;grid-template-columns:1fr 380px;gap:14px;align-items:start}
+.list{background:#fff;border-radius:var(--r-lg);padding:8px 18px;box-shadow:var(--sh-1)}
+.li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li .tm{color:var(--ink-3);font-size:12px}.li .x{font-size:13px}.li .y{font-size:11.5px;color:var(--ink-4);margin-top:2px;display:flex;gap:10px}.li .y em{font-style:normal;color:var(--ok);font-weight:600}
+.auto2{background:#fff;border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-1)}.auto2 h4{margin:0 0 12px;font-size:14px;display:flex;gap:6px;align-items:center}
+.tg{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);border-radius:var(--r-md);padding:10px 12px;margin-bottom:8px;text-align:left;width:100%}.tg .sw{flex:none;width:34px;height:20px;border-radius:999px;background:#d5dbe2;position:relative;margin-top:1px}.tg .sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.tg.on .sw{background:var(--ok)}.tg.on .sw:after{left:16px}.tg b{font-weight:600;font-size:12.5px;display:block}.tg small{font-size:11px;color:var(--ink-3)}
+#modal{position:fixed;inset:0;z-index:40;display:none}#modal.on{display:block}.mb{position:absolute;inset:0;background:#141b2b66}.mw{position:absolute;left:50%;top:3vh;transform:translateX(-50%);width:min(960px,96vw);max-height:94vh;background:#fff;border-radius:var(--r-lg);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--sh-3)}
+.mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.mh .k{font-size:10px;font-weight:800;color:#fff;border-radius:5px;padding:3px 5px}.mh .k.pdf{background:#c9302c}.mh .k.xlsx{background:#1d7a46}
+.sbtn{display:flex;gap:5px;align-items:center;border:1px solid var(--line-strong);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12px}
+.ib{padding:5px;border-radius:8px;color:var(--ink-3)}.ib:hover{background:var(--surface-2)}
+.docmodal{overflow:auto;background:#e9edf1;padding:18px}
+.paper{background:#fff;max-width:760px;margin:0 auto;padding:30px 44px;box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:12.5px;color:#1b2430}.phead{display:flex;justify-content:space-between;border-bottom:1px solid #d7dde3;padding-bottom:8px;margin-bottom:14px;font-weight:600;color:#0b3d5c;font-size:11.5px}.phead span+span{color:#667;font-weight:400}
+.paper h1{font-size:21px;margin:0 0 10px}.paper h2{font-size:14px;color:#0b3d5c;margin:16px 0 6px}.paper p{margin:0 0 8px;white-space:pre-line}.pnote{background:#f3f6f9;padding:7px 10px;color:#556;font-size:11.5px;margin:6px 0}.psign{margin-top:16px}
+.pkv{width:100%;border-collapse:collapse;margin:6px 0}.pkv th{background:#f3f6f9;text-align:left;width:150px;padding:5px 8px;font-weight:600;color:#445;font-size:11.5px;border-bottom:1px solid #e1e6eb;vertical-align:top}.pkv td{padding:5px 8px;border-bottom:1px solid #e1e6eb}
+.ptb{width:100%;border-collapse:collapse;margin:6px 0;font-size:11.5px}.ptb th{background:#0b3d5c;color:#fff;text-align:left;padding:5px 7px;font-weight:600}.ptb td{padding:5px 7px;border-bottom:1px solid #e1e6eb}.ptb td.n{text-align:right;font-variant-numeric:tabular-nums}.ptb tr.tot td{font-weight:700;background:#eaf2f8}
+.pfoot{margin-top:18px;padding-top:8px;border-top:1px solid #e1e6eb;font-size:10.5px;color:#889;text-align:center}
+.sheet{background:#fff;margin-bottom:12px;overflow:auto}.sname{background:#1d6f42;color:#fff;font-size:11.5px;padding:4px 10px;display:inline-block;border-radius:4px 4px 0 0}.xt{border-collapse:collapse;font-size:11.5px;min-width:100%}.xt th,.xt td{border:1px solid #dfe3e7;padding:3px 7px;white-space:nowrap}.xt th{background:#f1f3f5;font-weight:500;color:#667}.xt .rn{background:#f1f3f5;color:#889;text-align:center;width:30px}.xt .hd{font-weight:700;background:#eaf4ee}.xt .n{text-align:right}
+.car{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sl{aspect-ratio:4/5;background:#f5f8fb;border:1px solid #dde3ea;border-radius:8px;padding:16px;position:relative;overflow:hidden}.sl.first{background:#0b3d5c;color:#fff}.sl .bar{width:26px;height:4px;background:#0b3d5c;margin-bottom:10px}.sl.first .bar{background:#5ec2e8}.sl h3{margin:0 0 10px;font-size:17px;line-height:1.3;white-space:pre-line}.sl p{font-size:12px;margin:0 0 6px;color:#2b3a4a}.sl .big{font-size:40px;font-weight:800;color:#1589c4}.sl .bigsub{font-size:11px;color:#556}.sl .sf{position:absolute;bottom:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:9.5px;color:#8a96a3}
+.mailv{padding:14px 18px;overflow:auto}.mailv table{border-collapse:collapse;font-size:12.5px}.mailv th{color:var(--ink-3);font-weight:500;text-align:left;padding:3px 14px 3px 0;vertical-align:top}.mbody{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:13.5px;line-height:1.7;white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--navy);color:#fff;padding:10px 10px 10px 18px;border-radius:999px;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;pointer-events:none}#toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}#toast button{background:#2c364c;border-radius:999px;padding:4px 12px;color:#fff;font-weight:600;font-size:12px}
+@media (max-width:1100px){.bh,.row{grid-template-columns:130px repeat(5,minmax(150px,1fr))}.board{overflow-x:auto}.split,.dg{grid-template-columns:1fr}}
+@media (max-width:700px){.app{grid-template-columns:1fr;padding:8px}.rail{flex-direction:row;padding:6px 10px}.rail .gap{display:none}.search,.fx{display:none}.tiles{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <div class="shell">
+    <header class="top">
+      <div class="crumb">수출 영업 <b>업무 흐름</b></div>
+      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="바이어·제조사·품목 검색 — 예: &quot;Sunrise&quot;, &quot;만두&quot;"><span class="kbd">⌘</span><span class="kbd">K</span></label>
+      <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>시연 모드 · 실제로 보내지 않아요</span>
+      <span class="fx" id="fx"></span>
+      <span class="av">한</span>
+    </header>
+    <main class="page" id="main"></main>
+  </div>
+</div>
+<div id="modal"></div><div id="toast"></div>
+<script>/* 문서 엔진: 캔버스에 A4를 그려 JPEG → pdf-lib로 PDF, SheetJS로 xlsx */
+const LIB = {};
+function needLib(name){
+  if (LIB[name]) return LIB[name];
+  const local = { pdf:'vendor/pdf-lib.min.js', xlsx:'vendor/xlsx.full.min.js' }[name];
+  const cdn = { pdf:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+                xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js' }[name];
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  LIB[name] = load(local).catch(() => load(cdn));
+  return LIB[name];
+}
+const MIME = { pdf:'application/pdf', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+const FONT = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","NanumGothic",sans-serif';
+
+/* 종이 모델: blocks = [{t:'h1'|'h2'|'p'|'kv'|'table'|'note'|'sign'|'gap', ...}] */
+function paperHtml(doc){
+  const b = doc.blocks.map(x => {
+    if (x.t==='h1') return `<h1>${x.v}</h1>`;
+    if (x.t==='h2') return `<h2>${x.v}</h2>`;
+    if (x.t==='p') return `<p>${x.v}</p>`;
+    if (x.t==='note') return `<div class="pnote">${x.v}</div>`;
+    if (x.t==='gap') return `<div style="height:${x.v||8}px"></div>`;
+    if (x.t==='kv') return `<table class="pkv">${x.v.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
+    if (x.t==='table') return `<table class="ptb"><thead><tr>${x.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${x.rows.map(r=>`<tr class="${r._c||''}">${r.map((c,i)=>`<td class="${(x.num||[]).includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (x.t==='sign') return `<div class="psign">${x.v}</div>`;
+    return '';
+  }).join('');
+  return `<div class="paper"><div class="phead"><span>${doc.org||'(주)천일국제물류'}</span><span>${doc.ref||''}</span></div>${b}<div class="pfoot">${doc.foot||'경기도 평택시 포승읍 · 평택항 보세창고 · 냉동·냉장·상온'}</div></div>`;
+}
+
+/* 캔버스 렌더: 1240×1754 (A4 150dpi) */
+function wrapLines(ctx, text, maxW){
+  const out = []; String(text).split('\n').forEach(par => {
+    let line = '';
+    for (const ch of par.replace(/<[^>]+>/g,'')) {
+      const t = line + ch;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = ch; } else line = t;
+    }
+    out.push(line);
+  });
+  return out;
+}
+async function pdfBytes(doc){
+  await needLib('pdf');
+  try { await document.fonts.load(`16px ${FONT}`); } catch(e){}
+  const W=1240,H=1754,M=96, pages=[];
+  let cv, ctx, y;
+  const strip = s => String(s).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
+  const newPage = () => {
+    cv = document.createElement('canvas'); cv.width=W; cv.height=H; ctx = cv.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0b3d5c'; ctx.fillRect(0,0,W,10);
+    ctx.font=`600 20px ${FONT}`; ctx.fillStyle='#0b3d5c'; ctx.textBaseline='top';
+    ctx.fillText(doc.org||'(주)천일국제물류', M, 40);
+    ctx.textAlign='right'; ctx.fillStyle='#667'; ctx.font=`400 18px ${FONT}`; ctx.fillText(doc.ref||'', W-M, 42); ctx.textAlign='left';
+    ctx.strokeStyle='#d7dde3'; ctx.beginPath(); ctx.moveTo(M,78); ctx.lineTo(W-M,78); ctx.stroke();
+    y = 110; pages.push(cv);
+  };
+  const ensure = h => { if (y + h > H - 110) newPage(); };
+  newPage();
+  for (const x of doc.blocks){
+    if (x.t==='h1'){ ctx.font=`700 40px ${FONT}`; ctx.fillStyle='#0d1b2a'; for (const l of wrapLines(ctx, strip(x.v), W-2*M)){ ensure(54); ctx.fillText(l,M,y); y+=54; } y+=10; }
+    else if (x.t==='h2'){ ensure(60); y+=14; ctx.font=`700 26px ${FONT}`; ctx.fillStyle='#0b3d5c'; ctx.fillText(strip(x.v),M,y); y+=40; }
+    else if (x.t==='p' || x.t==='note' || x.t==='sign'){
+      ctx.font=`${x.t==='note'?400:400} ${x.t==='note'?19:22}px ${FONT}`; ctx.fillStyle= x.t==='note' ? '#556' : '#1b2430';
+      const lines = wrapLines(ctx, strip(x.v), W-2*M - (x.t==='note'?24:0));
+      if (x.t==='note'){ ensure(lines.length*30+20); ctx.fillStyle='#f3f6f9'; ctx.fillRect(M,y-6,W-2*M,lines.length*30+16); ctx.fillStyle='#556'; }
+      for (const l of lines){ ensure(34); ctx.fillText(l, M + (x.t==='note'?12:0), y); y += x.t==='note'?30:34; }
+      y += 12;
+    }
+    else if (x.t==='gap'){ y += (x.v||8)*1.6; }
+    else if (x.t==='kv'){
+      ctx.font=`400 21px ${FONT}`;
+      for (const r of x.v){
+        const lines = wrapLines(ctx, strip(r[1]), W-2*M-260);
+        const h = Math.max(1,lines.length)*30+14; ensure(h);
+        ctx.fillStyle='#f3f6f9'; ctx.fillRect(M,y,240,h);
+        ctx.fillStyle='#445'; ctx.font=`600 20px ${FONT}`; ctx.fillText(strip(r[0]),M+14,y+10);
+        ctx.fillStyle='#1b2430'; ctx.font=`400 21px ${FONT}`; lines.forEach((l,i)=>ctx.fillText(l,M+260,y+10+i*30));
+        ctx.strokeStyle='#e1e6eb'; ctx.beginPath(); ctx.moveTo(M,y+h); ctx.lineTo(W-M,y+h); ctx.stroke();
+        y += h;
+      }
+      y += 16;
+    }
+    else if (x.t==='table'){
+      const n = x.head.length, tw = W-2*M;
+      const ws = x.w ? x.w.map(f=>f*tw) : Array(n).fill(tw/n);
+      const row = (cells, head, cls) => {
+        ctx.font = `${head||cls==='tot'?700:400} ${head?18:19}px ${FONT}`;
+        const wrapped = cells.map((c,i)=>wrapLines(ctx, strip(c), ws[i]-16));
+        const h = Math.max(...wrapped.map(w=>w.length))*26+14;
+        ensure(h);
+        if (head){ ctx.fillStyle='#0b3d5c'; ctx.fillRect(M,y,tw,h); }
+        else if (cls==='tot'){ ctx.fillStyle='#eaf2f8'; ctx.fillRect(M,y,tw,h); }
+        else if (cls==='hl'){ ctx.fillStyle='#fff6d6'; ctx.fillRect(M,y,tw,h); }
+        let cx = M;
+        wrapped.forEach((ls,i)=>{
+          ctx.fillStyle = head ? '#fff' : (cls==='bad' ? '#b42318' : '#1b2430');
+          const num = (x.num||[]).includes(i) && !head;
+          ls.forEach((l,j)=>{ if(num){ ctx.textAlign='right'; ctx.fillText(l,cx+ws[i]-8,y+8+j*26); ctx.textAlign='left'; } else ctx.fillText(l,cx+8,y+8+j*26); });
+          cx += ws[i];
+        });
+        ctx.strokeStyle='#dfe4ea'; ctx.beginPath(); ctx.moveTo(M,y+h); ctx.lineTo(M+tw,y+h); ctx.stroke();
+        y += h;
+      };
+      row(x.head, true);
+      x.rows.forEach(r => row(r, false, r._c));
+      y += 18;
+    }
+  }
+  const { PDFDocument } = window.PDFLib;
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(doc.title||'document'); pdf.setCreator('Cheonil export desk (demo)');
+  for (const [i,c] of pages.entries()){
+    const ctx2 = c.getContext('2d'); ctx2.font=`400 16px ${FONT}`; ctx2.fillStyle='#889';
+    ctx2.textAlign='center'; ctx2.fillText(`${doc.foot||'(주)천일국제물류 · 평택항 보세창고'}   ${i+1} / ${pages.length}`, W/2, H-60); ctx2.textAlign='left';
+    const jpg = await pdf.embedJpg(c.toDataURL('image/jpeg',0.9));
+    const p = pdf.addPage([595.28,841.89]); p.drawImage(jpg,{x:0,y:0,width:595.28,height:841.89});
+  }
+  return pdf.save();
+}
+
+/* 캐러셀(링크드인 문서 게시물): 1080×1350 슬라이드 */
+async function carouselBytes(doc){
+  await needLib('pdf');
+  try { await document.fonts.load(`16px ${FONT}`); } catch(e){}
+  const W=1080,H=1350; const { PDFDocument } = window.PDFLib; const pdf = await PDFDocument.create();
+  for (const [i,s] of doc.slides.entries()){
+    const c = document.createElement('canvas'); c.width=W; c.height=H; const g = c.getContext('2d');
+    g.fillStyle = i===0 ? '#0b3d5c' : '#f5f8fb'; g.fillRect(0,0,W,H);
+    g.fillStyle = i===0 ? '#5ec2e8' : '#0b3d5c'; g.fillRect(80,110,90,10);
+    g.textBaseline='top';
+    g.fillStyle = i===0 ? '#fff' : '#0d1b2a'; g.font=`800 ${i===0?78:62}px ${FONT}`;
+    let y=160; for (const l of wrapLines(g, s.h, W-160)){ g.fillText(l,80,y); y+= i===0?100:80; }
+    y += 30; g.font=`500 38px ${FONT}`; g.fillStyle = i===0 ? '#cfe6f3' : '#2b3a4a';
+    for (const para of (s.b||[])){ for (const l of wrapLines(g, para, W-160)){ g.fillText(l,80,y); y+=56; } y+=24; }
+    if (s.big){ g.font=`800 150px ${FONT}`; g.fillStyle='#1589c4'; g.fillText(s.big,80,H-470); g.font=`500 34px ${FONT}`; g.fillStyle='#556'; g.fillText(s.bigsub||'',80,H-290); }
+    g.font=`600 28px ${FONT}`; g.fillStyle = i===0 ? '#9cc7dd' : '#7a8794';
+    g.fillText(doc.en?'Cheonil International Logistics · Pyeongtaek cold chain':'천일국제물류 · 평택항 콜드체인', 80, H-110);
+    g.textAlign='right'; g.fillText(`${i+1}/${doc.slides.length}`, W-80, H-110); g.textAlign='left';
+    const jpg = await pdf.embedJpg(c.toDataURL('image/jpeg',0.9));
+    const p = pdf.addPage([540,675]); p.drawImage(jpg,{x:0,y:0,width:540,height:675});
+  }
+  return pdf.save();
+}
+
+async function xlsxBytes(doc){
+  await needLib('xlsx');
+  const wb = XLSX.utils.book_new();
+  for (const sh of doc.sheets){
+    const ws = XLSX.utils.aoa_to_sheet([sh.head].concat(sh.rows));
+    ws['!cols'] = (sh.w||sh.head.map(()=>16)).map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0,31));
+  }
+  return XLSX.write(wb, { type:'array', bookType:'xlsx' });
+}
+function sheetHtml(doc){
+  return doc.sheets.map(sh => `<div class="sheet"><div class="sname">${sh.name}</div><table class="xt"><thead><tr><th class="rn"></th>${sh.head.map((h,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')}</tr><tr><td class="rn">1</td>${sh.head.map(h=>`<td class="hd">${h}</td>`).join('')}</tr></thead><tbody>${sh.rows.map((r,j)=>`<tr><td class="rn">${j+2}</td>${r.map(c=>`<td class="${typeof c==='number'?'n':''}">${typeof c==='number'?c.toLocaleString('ko-KR'):c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+}
+function carouselHtml(doc){
+  return `<div class="car">${doc.slides.map((s,i)=>`<div class="sl ${i===0?'first':''}"><div class="bar"></div><h3>${s.h}</h3>${(s.b||[]).map(p=>`<p>${p}</p>`).join('')}${s.big?`<div class="big">${s.big}</div><div class="bigsub">${s.bigsub||''}</div>`:''}<div class="sf"><span>${doc.en?'Cheonil International Logistics':'천일국제물류 · 평택항 콜드체인'}</span><span>${i+1}/${doc.slides.length}</span></div></div>`).join('')}</div>`;
+}
+async function makeBytes(d){
+  const spec = d.spec();
+  if (d.kind==='xlsx') return new Uint8Array(await xlsxBytes(spec));
+  if (spec.slides) return await carouselBytes(spec);
+  return await pdfBytes(spec);
+}
+function b64(bytes){ let s=''; const a=new Uint8Array(bytes); for (let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); }
+function download(name, bytes, kind){
+  const url = URL.createObjectURL(new Blob([bytes],{type:MIME[kind]}));
+  const a = document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+</script>
+<script>/* 데모 데이터 · 바이어·제조사·담당자는 모두 가명, 주소는 .example
+   환율: 2026-12-08 하나은행 고시 (잡포스트 보도). 화면에서 실시간 값으로 갱신 */
+const FX = { USD:1313.90, CNY:197.08, src:'12/08 하나은행 고시', live:false };
+const usdKrw = () => FX.USD;
+const EN_ORG = 'Cheonil International Logistics Co., Ltd.';
+const EN_FOOT = 'Cheonil International Logistics · Bonded cold storage, Pyeongtaek Port, Korea';
+
+const STEPS = ['링크드인 발행','바이어 발굴','DM·아웃리치','인바운드·제조사 매칭','견적·선적'];
+
+const ROWS = [
+  { id:'us', name:'미국 · 아시안 그로서리', sub:'Houston · LA · New Jersey 수입·도매사', meta:'ICP 46곳 · 연결 31 · 대화 중 6' },
+  { id:'gcc', name:'중동 · 할랄 냉동 유통', sub:'Dubai · Riyadh 식품 수입사', meta:'ICP 22곳 · 연결 12 · 대화 중 2' },
+  { id:'sea', name:'동남아 · 대형마트 바이어', sub:'호치민 · 마닐라 · 평택 직항', meta:'ICP 18곳 · 연결 15 · 대화 중 3' },
+  { id:'kr', name:'국내 제조사 네트워크', sub:'수출 가능 냉동·소스 제조사', meta:'38곳 · 천일 창고 이용 12곳' },
+];
+
+/* ---------- 문서 ---------- */
+const POST_US = {
+  hook:'Your K-food reefer is probably shipping half empty.',
+  body:[
+    'Your K-food reefer is probably shipping half empty.',
+    'Most Korean frozen makers sell to US importers in 2–8 pallet lots. A 40ft reefer holds 20. So either the buyer waits until one brand fills a box, or pays for empty, refrigerated air across the Pacific.',
+    'We run the cold store next to Pyeongtaek Port. Every week we consolidate frozen kimbap, mandu, tteokbokki and sauces from different Korean makers into one reefer, one set of docs, one arrival.',
+    'One PO per brand. One container for you.',
+    'If you buy Korean frozen for US retail, what is the smallest order you can get today?',
+  ],
+  tags:['KFood','ColdChain','AsianGrocery','Sourcing','Korea'],
+  slides:[
+    { h:'Your K-food reefer is\nshipping half empty.' },
+    { h:'Korean frozen makers sell\nin 2–8 pallet lots', big:'20', bigsub:'pallets fit in one 40ft reefer' },
+    { h:'What buyers do today', b:['Wait until one brand fills a container','Or pay for empty, refrigerated space','Or skip the brand altogether'] },
+    { h:'Consolidate in Korea,\nnot in Houston', b:['Pyeongtaek bonded cold store, −25°C','Kimbap + mandu + tteokbokki + sauces','One reefer · one set of docs · one arrival'] },
+    { h:'Send us your wish list.\nWe will find the makers.', b:['Weekly US cutoff: Thursday 17:00 KST'] },
+  ],
+};
+const POST_GCC = { hook:'Halal-certified Korean frozen: who is actually certified?', slides:[
+  { h:'Halal-certified\nKorean frozen food' }, { h:'Middle East K-food imports', big:'+25%', bigsub:'H1 2026, year on year' }, { h:'We keep the list\nof certified makers' } ] };
+
+const RFQ = (maker, item, plt, note) => ({ title:'견적 요청서', ref:`RFQ-26-1208 · ${maker}`, blocks:[
+  {t:'h1',v:'수출 견적 요청서'},
+  {t:'kv',v:[['수신',`${maker} 해외영업 담당자님`],['바이어','Sunrise Asian Foods (미국 휴스턴, 아시안 그로서리 수입·도매)'],['품목',item],['수량',`${plt} 파렛트 (첫 주문), 이후 월 1회 희망`],['조건','천일 평택 보세 냉동창고 입고 기준 (EXW 평택), 영하 18℃ 이하'],['회신 기한','12/10(목) 12:00 — 휴스턴 바이어 회신이 목요일 저녁']]},
+  {t:'h2',v:'회신 부탁드리는 것'},
+  {t:'table',head:['#','항목','비고'],w:[.06,.44,.5],rows:[['1','박스당 단가 (USD 또는 원)','EXW 평택 입고 기준'],['2','박스 규격·중량, 파렛트당 박스 수','적재 계획용'],['3','FDA 시설등록번호','Prior Notice 작성용'],['4','영문 라벨 사진','영양성분표·알레르기 표시 확인'],['5','첫 주문 가능 입고일','12/17 혼재 선적 목표']]},
+  {t:'note',v:note},
+  {t:'sign',v:'(주)천일국제물류 수출영업팀 한지후 (가명)'} ]});
+
+const EN_NAME = { '해담푸드':'Haedam Foods', '미소담':'Misodam', '한결식품':'Hangyul Foods' };
+const fxEn = () => `USD 1 = KRW ${FX.USD.toFixed(2)} (${FX.live?'live mid-market':'Hana Bank, 8 Dec 2026'})`;
+const PLAN = [
+  ['해담푸드','Frozen kimbap (bulgogi, tuna)', 8, 960, 7.8],
+  ['미소담','Frozen mandu (pork & leek)', 7, 840, 7.1],
+  ['한결식품','Frozen tteokbokki kit', 5, 600, 6.0],
+];
+function pfLines(){
+  const plt = PLAN.reduce((a,p)=>a+p[2],0);
+  return [
+    ['Pyeongtaek bonded cold storage (avg 7 days)','pallet-day',plt*7,0.95],
+    ['Receiving, labelling check, stretch wrap','pallet',plt,6.5],
+    ['Export customs clearance & health / origin certificates','set',1,95],
+    ['Pyeongtaek → Busan reefer trucking','pallet',plt,29],
+    ['Ocean freight Busan → Houston, 40ft reefer (consolidated)','container',1,7150],
+    ['Korea THC, seal, B/L, docs','container',1,385],
+    ['FDA Prior Notice filing (3 shippers)','set',1,120],
+  ];
+}
+const pfTotal = () => pfLines().reduce((a,l)=>a+l[2]*l[3],0);
+function proforma(){
+  const r = usdKrw();
+  const plt = PLAN.reduce((a,p)=>a+p[2],0);
+  const lines = pfLines();
+  const tot = lines.reduce((a,l)=>a+l[2]*l[3],0);
+  return { title:'Mixed reefer landed logistics', org:EN_ORG, foot:EN_FOOT, ref:'PF-26-1208-SUN · 8 Dec 2026', blocks:[
+    {t:'h1',v:'Mixed Reefer Plan & Logistics Quote'},
+    {t:'kv',v:[['To','Daniel Cho, Purchasing Manager, Sunrise Asian Foods (Houston, TX)'],['Route','Pyeongtaek cold store → Busan → Houston (CY), −18°C'],['Container','1 × 40ft reefer, 20 pallets, 3 Korean makers'],['Cutoff / ETD','Cargo in Pyeongtaek by 17 Dec · ETD Busan 21 Dec (est.)'],['FX used',fxEn()]]},
+    {t:'h2',v:'1. Load plan'},
+    {t:'table',head:['Korean maker','Product','Pallets','Cartons','Gross t'],w:[.18,.42,.12,.14,.14],num:[2,3,4],rows:PLAN.map(p=>[EN_NAME[p[0]],p[1],p[2],p[3],p[4].toFixed(1)]).concat([Object.assign(['Total','',plt,PLAN.reduce((a,p)=>a+p[3],0),PLAN.reduce((a,p)=>a+p[4],0).toFixed(1)],{_c:'tot'})])},
+    {t:'h2',v:'2. Logistics cost to Houston CY'},
+    {t:'table',head:['Item','Unit','Qty','Rate USD','Amount USD'],w:[.46,.14,.1,.14,.16],num:[2,3,4],rows:lines.map(l=>[l[0],l[1],l[2],l[3].toFixed(2),(l[2]*l[3]).toLocaleString('en-US',{maximumFractionDigits:0})]).concat([Object.assign(['Total','','','','$'+Math.round(tot).toLocaleString('en-US')],{_c:'tot'}),['Per pallet','','','','$'+Math.round(tot/plt).toLocaleString('en-US')],['Per carton (avg)','','','','$'+(tot/2400).toFixed(2)]])},
+    {t:'note',v:'Product prices: quotations requested from the three makers today, due Thu 10 Dec 12:00 KST. We will send one combined proforma (product + logistics) the same day. US customs brokerage and inland delivery not included.'},
+    {t:'sign',v:'Jihoo Han, Export Sales · Cheonil International Logistics (pseudonym in demo)'} ]};
+}
+function loadPlanXlsx(){
+  const r = usdKrw();
+  return { sheets:[
+    { name:'Load plan', w:[12,32,9,9,9,18], head:['Maker','Product','Pallets','Cartons','Gross t','RFQ status'], rows:PLAN.map(p=>[p[0],p[1],p[2],p[3],p[4],'요청 12/08 · 회신 12/10']) },
+    { name:'단독 vs 혼재', w:[38,16,16], head:['구분','파렛트당 USD','파렛트당 원'], rows:[
+      ['제조사별 단독 20ft 리퍼 (3대)', Math.round((3*4650+3*310)/20), Math.round((3*4650+3*310)/20*r)],
+      ['천일 평택 혼재 40ft 리퍼 1대', Math.round(pfTotal()/20), Math.round(pfTotal()/20*r)],
+      ['차이', Math.round((3*4650+3*310-pfTotal())/20), Math.round((3*4650+3*310-pfTotal())/20*r)] ] },
+    { name:'환율', w:[10,12,22], head:['통화','원','기준'], rows:[['USD',+FX.USD.toFixed(2),FX.src],['CNY',+FX.CNY.toFixed(2),FX.src]] } ] };
+}
+
+/* ---------- 카드 ---------- */
+/* due: 'red'|'amber'|'blue'|'none' */
+const CARDS = [
+  /* ===== 미국 ===== */
+  { id:'u1', row:'us', col:0, due:'amber', when:'오늘 08:30 게시', title:'Post · Your K-food reefer is shipping half empty', go:'승인하고 게시', chan:'in',
+    lead:'링크드인 · 회사 페이지 + 대표 계정', flow:['지난 4주 미국 반응 1위 주제: MOQ·빈 컨테이너','댓글 단 바이어 9명 중 4명이 같은 질문','오늘 글'],
+    did:['미국 ICP 46곳 담당자들이 지난 30일 쓴 글·댓글 읽고 주제 선정','영어 본문 5문단 + 캐러셀 5장 PDF','첫 댓글: 목요일 혼재 마감 일정 (링크는 본문에 넣지 않음)','대표 계정 공유 문구 1줄'],
+    steps:['회사 페이지 08:30 게시 + 캐러셀 첨부','대표 계정으로 공유','반응한 바이어는 바이어 발굴 리스트에 자동 추가'],
+    docs:[ { file:'Carousel_MixedReefer_US.pdf', label:'캐러셀 5장 (영문)', kind:'pdf', spec:()=>({ slides:POST_US.slides, en:true }) },
+           { file:'Post_US_1208.pdf', label:'게시글 본문 (영문)', kind:'pdf', spec:()=>({ title:'LinkedIn post', org:EN_ORG, foot:EN_FOOT, ref:'LinkedIn · 8 Dec 2026 08:30 KST', blocks:[{t:'h1',v:POST_US.hook},{t:'p',v:POST_US.body.slice(1).join('\n\n')},{t:'p',v:POST_US.tags.map(t=>'#'+t).join(' ')},{t:'h2',v:'First comment'},{t:'p',v:'This week\'s US cutoff: Thursday 17:00 KST at our Pyeongtaek cold store. DM me your wish list (products, pallets, port) and I will come back with makers and a landed cost.'}] }) } ],
+    mails:[ { to:'Cheonil Intl Logistics (회사 페이지)', subj:'Your K-food reefer is probably shipping half empty. + 캐러셀 5장', attach:[0], body:POST_US.body.join('\n\n')+'\n\n'+POST_US.tags.map(t=>'#'+t).join(' ') } ],
+    done:'08:30 게시 · 대표 계정 공유', result:'게시됨 · 반응 바이어 자동 추가 켜짐' },
+
+  { id:'u2', row:'us', col:1, due:'none', when:'밤사이', title:'신규 바이어 14곳 · 구매 담당자 확인', go:'리스트 확정',
+    lead:'Sales Navigator 저장 검색 3개', flow:['Houston·LA·NJ 식품 수입·도매','직함 Purchasing/Category/Import','최근 30일 K-food 언급'],
+    did:['저장 검색 결과 61명 → 회사 기준 14곳으로 정리','회사마다 최근 신호 1줄 (신규 매장, K-food 행사, 채용 공고)','이미 연결된 31명과 중복 제거'],
+    steps:['14곳 바이어 장부에 등록','연결 요청 메모 14건 작성 → DM 단계로'],
+    docs:[ { file:'ICP_US_AsianGrocery_14.xlsx', label:'바이어 14곳', kind:'xlsx', internal:true, spec:()=>({ sheets:[{ name:'US buyers', w:[24,12,22,30,8], head:['Company (pseudonym)','City','Contact title','Signal (last 30 days)','Fit'], rows:[
+      ['Golden Lotus Market','Houston','Category Manager, Frozen','Opened 3rd store, Katy TX',92],['Pacific Bay Foods','Los Angeles','Import Manager','Hiring "Korean frozen buyer"',90],['Han River Wholesale','Fort Lee NJ','Purchasing Director','Posted K-food sales +40%',88],
+      ['Lone Star Asian Mart','Dallas','Owner','Asked about kimbap MOQ in comments',86],['Seoul Fresh Distributors','Atlanta','Buyer','Booth at Asian food expo',84],['Jade Garden Supply','San Jose','Procurement Lead','New frozen aisle',82],
+      ['East West Grocers','Chicago','Category Manager','Expanding Korean section',80],['Kimchi Road Imports','Seattle','Founder','Looking for halal mandu',78],['Asia Mart Group','Houston','VP Purchasing','2 new stores 2027',77],
+      ['Sakura & Seoul Foods','Las Vegas','Buyer','Korean BBQ chain supplier',75],['Bay Harvest Trading','Oakland','Import Manager','Posted reefer delay issue',74],['Northern Star Foods','Minneapolis','Owner','First K-food order 2026',72],
+      ['Coastal Asian Imports','Miami','Purchasing','Hiring import coordinator',71],['Golden Gate Wholesale','San Francisco','Category Lead','Liked our post 12/01',70] ] }] }) } ],
+    done:'14곳 장부 등록', result:'장부 등록 · 연결 메모 14건 대기' },
+
+  { id:'u3', row:'us', col:2, due:'amber', when:'휴스턴 18:00 전', title:'DM 9통 · 어제 연결 수락한 바이어', go:'승인하고 발송', chan:'in',
+    lead:'연결 수락 9명', flow:['수락 9명','각자 최근 글 1개 읽음','질문 1개로 끝나는 DM'],
+    did:['회사·직함·최근 신호에 맞춘 영어 DM 9통','제품 소개 대신 질문 1개 (현재 최소 주문량, 리드타임)','미국 중부 시간 업무 시간에 도착하도록 예약'],
+    steps:['DM 9통 순서대로 발송 (2분 간격)','답장 오면 아침 보고 인바운드 칸으로'],
+    docs:[],
+    mails:[
+      { to:'Lisa Nguyen · Golden Lotus Market', addr:'linkedin', subj:'Congrats on the Katy store', body:'Hi Lisa, congrats on opening the Katy store. Quick question from the Korea side: when you add a new Korean frozen brand, what is the smallest first order they usually accept from you? We consolidate several Korean makers into one reefer at Pyeongtaek, so I am curious where the MOQ pain actually sits for buyers like you.\n\nJihoo' },
+      { to:'Mark Lee · Lone Star Asian Mart', addr:'linkedin', subj:'Your kimbap MOQ question', body:'Hi Mark, saw your comment about kimbap MOQs. Most Korean makers want a full pallet per SKU. We can put 2–3 makers into one reefer for you out of Pyeongtaek. What volumes would you start with?' },
+      { to:'외 7명', subj:'회사별로 다른 질문 1개', body:'회사·직함·최근 신호에 맞춘 DM 7통' } ],
+    done:'DM 9통 발송', result:'발송 · 답장 감시 켜짐' },
+
+  { id:'u4', row:'us', col:3, due:'red', when:'회신 기한 오늘 10:00 · 휴스턴 19:00', title:'Sunrise Asian Foods · 냉동 3종 혼재 문의', go:'견적 요청 + 바이어 회신', alt:'바이어에게만 회신',
+    lead:'링크드인 DM 05:12 · Daniel Cho, Purchasing Manager', flow:['김밥·만두·떡볶이 20파렛트','제조사 단독 MOQ 각 1컨테이너','천일 창고 이용 제조사 3곳 매칭'],
+    did:['DM 원문 요약: Houston 3개 매장, 냉동 K-food 3종, 첫 주문 20파렛트, 이후 월 1회','천일 창고 이용 제조사 중 FDA 등록·영문 라벨 있는 3곳 매칭 (해담푸드 김밥, 미소담 만두, 한결식품 떡볶이)','제조사별 한국어 견적 요청서 3장','40ft 리퍼 적재 계획 + 휴스턴까지 물류비 (영문, 오늘 고시 환율)','바이어 회신: 목요일에 제품가 합친 최종 견적 약속'],
+    steps:['해담푸드·미소담·한결식품에 견적 요청서 메일','Daniel에게 적재 계획·물류비 영문 회신','목요일 12:00 제조사 회신 모아 통합 견적 자동 작성 예약'],
+    docs:[
+      { file:'Sunrise_MixedReefer_Plan_Quote.pdf', label:'적재 계획·물류 견적 (영문)', kind:'pdf', spec:proforma },
+      { file:'적재계획_단독vs혼재_Sunrise.xlsx', label:'적재 계획·비교표', kind:'xlsx', internal:true, spec:loadPlanXlsx },
+      { file:'견적요청서_해담푸드_김밥.pdf', label:'견적 요청서 · 해담푸드', kind:'pdf', spec:()=>RFQ('해담푸드','냉동김밥 (불고기·참치) 230g',8,'해담푸드는 11월 LA 혼재 선적 이력이 있어 서류 양식은 그대로 씁니다.') },
+      { file:'견적요청서_미소담_만두.pdf', label:'견적 요청서 · 미소담', kind:'pdf', spec:()=>RFQ('미소담','냉동만두 (고기부추) 1kg',7,'미국 첫 수출입니다. 영문 라벨 검토는 천일이 함께 봅니다.') },
+      { file:'견적요청서_한결식품_떡볶이.pdf', label:'견적 요청서 · 한결식품', kind:'pdf', spec:()=>RFQ('한결식품','냉동 떡볶이 밀키트 2인분',5,'두바이 건과 별도입니다. 같은 주에 평택 입고 가능하면 함께 맞춥니다.') } ],
+    mails:[
+      { to:'Daniel Cho · Sunrise Asian Foods', addr:'daniel@sunriseasian.example', subj:'Re: Korean frozen – 20 pallets mixed reefer to Houston', attach:[0], body:'Hi Daniel,\n\nThanks for the list. I have matched three Korean makers that already ship through our Pyeongtaek cold store and are FDA-registered: frozen kimbap, mandu and tteokbokki. All three fit in one 40ft reefer (20 pallets).\n\nAttached is the load plan and our logistics cost to Houston CY at today\'s rate. I have asked the makers for product prices today; you will get one combined proforma on Thursday, your Thursday evening.\n\nCutoff for the 21 Dec Busan sailing is 17 Dec.\n\nBest,\nJihoo Han\nCheonil International Logistics' },
+      { to:'해담푸드 윤서아 과장', addr:'global@haedam.example', subj:'[견적 요청] 미국 휴스턴 바이어 · 냉동김밥 8파렛트', attach:[2], body:'과장님, 휴스턴 아시안 그로서리 바이어가 냉동김밥 8파렛트로 첫 주문 의사를 보냈습니다. 미소담 만두, 한결식품 떡볶이와 한 컨테이너로 묶어 12/21 부산 출항을 목표로 합니다.\n\n견적 요청서 첨부합니다. 목요일 12시까지 회신 부탁드립니다.\n\n한지후 드림' },
+      { to:'미소담 정하람 차장', addr:'export@misodam.example', subj:'[견적 요청] 미국 휴스턴 바이어 · 냉동만두 7파렛트', attach:[3], body:'차장님, 미국 휴스턴 바이어 건입니다. 냉동만두 7파렛트, 견적 요청서 첨부합니다. 목요일 12시까지 회신 부탁드립니다.' },
+      { to:'한결식품 김태린 대리', addr:'export@hangyul.example', subj:'[견적 요청] 미국 휴스턴 바이어 · 떡볶이 밀키트 5파렛트', attach:[4], body:'대리님, 미국 휴스턴 바이어 건으로 떡볶이 밀키트 5파렛트 견적 부탁드립니다. 요청서 첨부합니다.' } ],
+    done:'제조사 3곳 견적 요청 · 바이어 회신', result:'요청 3건 · 회신 1건 · 목 12:00 통합 견적 예약', value:'첫 주문 20파렛트' },
+
+  { id:'u5', row:'us', col:4, due:'blue', when:'12/11(금) 평택 입고 마감', title:'담솥 → Han River Wholesale · 12월 2차 선적 서류', go:'승인하고 실행',
+    lead:'정기 거래 · 월 2회', flow:['NJ 바이어 PO 12/03','담솥 출고 12/10','평택 입고 12/11'],
+    did:['바이어 PO와 담솥 출고 계획 대조, 수량 일치','Commercial invoice·Packing list 영문 작성','FDA Prior Notice 입력값 정리'],
+    steps:['서류 3종 담솥·바이어에 발송','평택 입고 예약 12/11 09:00'],
+    docs:[ { file:'CI_PL_Damsot_HanRiver_DEC2.pdf', label:'Invoice·Packing list', kind:'pdf', spec:()=>({ title:'Commercial Invoice', org:EN_ORG, foot:EN_FOOT, ref:'CI-26-1211-DS', blocks:[{t:'h1',v:'Commercial Invoice & Packing List'},{t:'kv',v:[['Shipper','Damsot Foods (pseudonym), Pyeongtaek, Korea'],['Consignee','Han River Wholesale (pseudonym), Fort Lee, NJ'],['Terms','CIF New York'],['Vessel','ETD Busan 15 Dec (est.)']]},{t:'table',head:['Description','HS','Cartons','Net kg','USD'],w:[.4,.14,.14,.14,.18],num:[2,3,4],rows:[['Frozen beef bone soup 600g','1602.50',720,4320,'15,120'],['Frozen kimchi stew 600g','2104.10',480,2880,'8,640'],Object.assign(['Total','',1200,7200,'23,760'],{_c:'tot'})]}] }) } ],
+    done:'서류 3종 발송 · 입고 예약', result:'발송 · 12/11 09:00 입고 예약' },
+
+  /* ===== 중동 ===== */
+  { id:'g1', row:'gcc', col:0, due:'none', when:'12/10(목) 09:00 예약', title:'Post · Halal-certified Korean frozen: who is actually certified?', go:'승인하고 예약', chan:'in',
+    lead:'링크드인 · 회사 페이지', flow:['Gulfood 2027 참가 바이어 22곳','할랄 인증 질문 반복','목요일 글'],
+    did:['중동 상반기 K-food 수입 +25% 수치 출처 확인','할랄 인증 보유 국내 제조사 9곳 내부 명단과 대조','영어 본문 + 캐러셀 3장'],
+    steps:['목요일 09:00 (두바이 04:00 → 업무 시작 전) 예약 게시'],
+    docs:[ { file:'Carousel_Halal_GCC.pdf', label:'캐러셀 3장 (영문)', kind:'pdf', spec:()=>({ slides:POST_GCC.slides, en:true }) } ],
+    done:'12/10 09:00 게시 예약', result:'예약됨' },
+  { id:'g4', row:'gcc', col:3, due:'amber', when:'12/09(수) 두바이 업무 시작 전', title:'Al Noor Foodstuff · 할랄 떡볶이·만두 샘플 요청', go:'샘플 발송 준비',
+    lead:'링크드인 DM · Omar Haddad, Import Manager', flow:['할랄 떡볶이·만두 샘플','인증서 사본 요청','국내 할랄 인증 제조사 2곳'],
+    did:['할랄 인증 보유 제조사 중 두바이 수출 이력 있는 2곳 매칭 (한결식품, 온새미식품)','샘플 항공 냉동 발송 비용 계산','인증서 사본 영문 요청'],
+    steps:['제조사 2곳에 샘플·인증서 요청','Omar에게 샘플 일정 회신'],
+    docs:[ { file:'Sample_Plan_AlNoor.pdf', label:'샘플 발송 계획 (영문)', kind:'pdf', spec:()=>({ title:'Sample plan', org:EN_ORG, foot:EN_FOOT, ref:'SP-26-1208-AN', blocks:[{t:'h1',v:'Halal Frozen Samples to Dubai'},{t:'table',head:['Maker','Product','Halal body','Samples'],w:[.22,.34,.24,.2],rows:[['Hangyul Foods','Tteokbokki kit','KMF','6 packs'],['Onsaemi Foods','Rice cake','KMF','6 packs']]},{t:'kv',v:[['Mode','Air, frozen (dry ice), Incheon → DXB'],['Ready','15 Dec'],['Est. cost','USD 420 (paid by Cheonil, credited on first order)']]}] }) } ],
+    mails:[ { to:'Omar Haddad · Al Noor Foodstuff', addr:'omar@alnoor.example', subj:'Halal samples – tteokbokki & rice cake, ready 15 Dec', attach:[0], body:'Dear Omar,\n\nTwo halal-certified Korean makers can send samples: tteokbokki kits and rice cakes. Certificates attached to the plan. Samples leave Incheon frozen on 15 Dec.\n\nBest regards,\nJihoo Han' } ],
+    done:'샘플 요청·회신', result:'제조사 2곳 요청 · 바이어 회신' },
+
+  /* ===== 동남아 ===== */
+  { id:'s3', row:'sea', col:2, due:'none', when:'5일 무응답', title:'후속 DM 8통 · 호치민·마닐라 바이어', go:'승인하고 발송', chan:'in',
+    lead:'1차 DM 12/03', flow:['열람 6 · 미열람 2','열람자는 평택 직항 일정으로','미열람은 짧게'],
+    did:['평택→호치민 직항 주 1회 일정 넣어 다시 씀','미소담 첫 선적(12/11) 사례 1줄'],
+    steps:['8통 발송','반응 없으면 30일 보류'], docs:[],
+    mails:[ { to:'Tran Minh · Saigon Fresh Mart 외 7명', addr:'linkedin', subj:'Direct Pyeongtaek → Ho Chi Minh, weekly', body:'Hi Minh, a quick follow-up: we now ship frozen Korean food direct from Pyeongtaek to Ho Chi Minh every week. Our first mandu shipment leaves on 11 Dec. Happy to share the landed cost if useful.' } ],
+    done:'후속 8통', result:'발송' },
+  { id:'s5', row:'sea', col:4, due:'red', when:'12/11(금) 평택 출항', title:'미소담 첫 선적 · Saigon Co-op 납품', go:'승인하고 실행',
+    lead:'40ft 리퍼 · 평택→호치민 직항', flow:['위생증명 발급 완료','원산지증명 12/09','선적요청서'],
+    did:['위생증명·원산지증명·CI/PL 품목명 4장 대조, 일치','베트남 수입자 라벨 스티커 1,200장 출력 요청','선사 부킹 확정본 저장'],
+    steps:['선적요청서 선사 발송','미소담에 출고 지시서','바이어에 선적 예정 통지 (영문)'],
+    docs:[ { file:'선적요청서_미소담_HCM.pdf', label:'선적요청서', kind:'pdf', spec:()=>({ title:'선적요청서', ref:'SR-26-1211-MSD', blocks:[{t:'h1',v:'선적 요청서'},{t:'kv',v:[['화주','미소담 (가명)'],['수하인','Saigon Co-op (가명)'],['항로','평택 → 호치민 직항, 40ft 리퍼 −18℃'],['ETD','2026.12.11']]},{t:'table',head:['품목','HS','박스','중량(kg)'],w:[.46,.18,.18,.18],num:[2,3],rows:[['냉동만두 고기부추 1kg','1902.20',1800,18900]]}] }) } ],
+    done:'선적요청·출고지시·통지', result:'3건 발송' },
+
+  /* ===== 국내 제조사 ===== */
+  { id:'k2', row:'kr', col:1, due:'none', when:'밤사이', title:'수출 가능 제조사 5곳 · FDA 등록 갱신', go:'네트워크 등록 제안 발송',
+    lead:'FDA 시설등록 갱신 + 영문 라벨 보유', flow:['미국 바이어 수요: 김밥·만두·소스','공급 제조사 부족 품목: 소스','5곳'],
+    did:['바이어 위시리스트에서 공급 부족 품목 계산 (소스·냉동 떡)','조건 맞는 제조사 5곳, 한국어 제안 메일'],
+    steps:['5곳에 제안 메일','회신 오면 제조사 네트워크 등록'],
+    docs:[ { file:'제조사후보_5곳_1208.xlsx', label:'제조사 후보 5곳', kind:'xlsx', internal:true, spec:()=>({ sheets:[{ name:'후보', w:[14,8,20,24], head:['회사 (가명)','지역','품목','근거'], rows:[['청우소스','이천','고추장 소스','FDA 갱신 11/28'],['온새미식품','용인','냉동 떡','할랄 인증'],['늘봄유업','진천','아이스크림','FDA 갱신'],['참김명가','서천','김자반','FDA 갱신'],['가온베이커리','화성','냉동 생지','수출바우처 선정']] }] }) } ],
+    mails:[ { to:'청우소스 서준호 이사 외 4곳', addr:'', subj:'미국·중동 바이어가 찾는 품목에 귀사 제품이 있습니다', body:'이사님, 천일국제물류 한지후입니다. 저희 링크드인으로 들어오는 미국 아시안 그로서리 바이어들이 고추장 소스를 반복해서 찾는데, 지금 연결해 드릴 제조사가 부족합니다. 평택 창고 혼재로 1파렛트부터 내보낼 수 있습니다. 10분 통화 가능하실까요?' } ],
+    done:'제안 5통', result:'발송' },
+  { id:'k5', row:'kr', col:4, due:'none', when:'D-23 · 12/31', title:'12월 수출 리포트 · 인바운드 7 · 견적 4 · 선적 3', go:'승인하고 파일 만들기',
+    lead:'대표 보고용', flow:['게시 18','인바운드 7','선적 3'],
+    did:['12월 게시물 18개 반응·인바운드 집계','바이어→제조사 매칭 11건, 견적 4건, 선적 3건','다음 달 세그먼트별 글 주제 제안'],
+    steps:['엑셀 리포트 생성','대표에게 메일'],
+    docs:[ { file:'수출리포트_202612.xlsx', label:'12월 리포트', kind:'xlsx', internal:true, spec:()=>({ sheets:[{ name:'요약', w:[22,10,10,10], head:['지표','11월','12월(8일)','증감'], rows:[['게시물',16,6,''],['노출',18400,7900,''],['인바운드 문의',3,7,'+4'],['바이어-제조사 매칭',4,11,'+7'],['견적',2,4,'+2'],['선적 (TEU)',1,3,'+2']] }] }) } ],
+    done:'리포트 생성', result:'파일 생성 · 메일 발송' },
+];
+
+/* 마무리된 일 (자동) */
+const DONE = [
+  ['06:40','Han River Wholesale PO 12/03 → 담솥 출고 계획과 수량 대조, 일치','미국','견적·선적',''],
+  ['06:10','연결 요청 수락 9명 → 각자 최근 글 읽고 DM 초안','미국','DM·아웃리치',''],
+  ['05:12','Sunrise Asian Foods DM 수신 → 품목 3종 추출, 제조사 3곳 매칭','미국','인바운드',''],
+  ['04:30','어제 게시물 반응 집계: 노출 1,240 · 댓글 바이어 4명 리스트 추가','미국','링크드인 발행','자동 위임'],
+  ['03:05','미소담 위생증명·원산지증명·CI/PL 품목명 대조 → 일치','동남아','견적·선적',''],
+  ['02:20','Gulfood 2027 참가 바이어 명단 22곳 → 기존 장부와 대조, 신규 7곳','중동','바이어 발굴',''],
+  ['01:45','FDA 시설등록 갱신 국내 제조사 5곳 확인','국내','바이어 발굴',''],
+  ['01:10','부산·평택 선사 리퍼 스케줄 갱신 (12월 4주)','공통','견적·선적','자동 위임'],
+  ['00:30','하나은행 고시 환율 반영, 진행 중 견적 4건 USD 재계산','공통','견적·선적','자동 위임'],
+  ['어제 21:00','Al Noor Foodstuff DM 수신 → 할랄 인증 제조사 2곳 매칭','중동','인바운드',''],
+  ['어제 19:30','동남아 바이어 후속 대상 8명 정리 (5일 무응답)','동남아','DM·아웃리치',''],
+];
+const AUTO = [
+  ['연결 수락한 바이어에게 첫 DM 바로 발송', '이번 달 41건 · 담당자 수정 0건', true],
+  ['게시물에 반응한 바이어를 발굴 리스트에 추가', '사람 판단이 필요 없는 일', true],
+  ['제조사 3곳 이상 견적 회신 오면 통합 견적 자동 작성', '최근 4주 6건 모두 수정 없이 승인', false],
+  ['정기 거래 선적 서류는 승인 없이 발송', '최근 4주 9건 모두 수정 없이 승인', false],
+];
+</script>
+<script>const S = { tab:'approve', sel:'u4', done:{}, running:null, q:'', log:[], auto:AUTO.map(a=>a[2]) };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I = {
+  flow:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h4a2 2 0 0 1 2 2V14"/>',
+  net:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 7.5v4M10 13l-3.5 2M14 13l3.5 2"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  ok:'<circle cx="12" cy="12" r="10" fill="#1f9d6b" stroke="none"/><path d="m7.5 12.5 3 3 6-6" stroke="#fff"/>',
+  robot:'<rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  in:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+};
+const ic = (k,s=14,sw=1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const C = id => CARDS.find(c=>c.id===id);
+const pending = () => CARDS.filter(c=>!S.done[c.id]);
+let CLK = 33; const now = () => { CLK = Math.min(CLK+1,59); return `07:${String(CLK).padStart(2,'0')}`; };
+
+function toast(t, undoId){
+  const el = $('#toast'); el.innerHTML = `<span>${esc(t)}</span>${undoId?`<button data-a="undo" data-v="${undoId}">되돌리기</button>`:''}`;
+  el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 4200);
+}
+
+function rail(){
+  $('#rail').innerHTML = `<div class="logo">CI</div>
+    <button class="ri on" title="업무 흐름">${ic('flow',19)}</button>
+    <button class="ri" title="바이어·제조사">${ic('net',19)}</button>
+    <div class="gap"></div><button class="ri">${ic('bell',19)}</button><button class="ri">${ic('gear',19)}</button>`;
+}
+function fx(){ $('#fx').innerHTML = `USD ${FX.USD.toLocaleString('ko-KR',{maximumFractionDigits:1})} · CNY ${FX.CNY.toFixed(2)} ${FX.live?'<i>●</i>':''}`; }
+
+function hero(){
+  const doneCount = DONE.length + Object.keys(S.done).length;
+  return `<section class="hero"><div class="hd">${ic('history',14)}12월 8일 화요일 아침 보고 · 07:30 <span style="margin-left:auto">휴스턴 17:30 · 두바이 02:30 · 호치민 05:30</span></div>
+    <div class="tiles">
+      <button class="tile ${S.tab==='done'?'on':''}" data-a="tab" data-v="done"><span>마무리된 일 · 검수</span><b>${doneCount}건</b></button>
+      <button class="tile ${S.tab==='approve'?'on':''}" data-a="tab" data-v="approve"><span>승인 요청</span><b>${pending().length}건</b></button>
+    </div></section>`;
+}
+
+function card(c){
+  const d = S.done[c.id];
+  const hit = S.q && !(c.title+c.lead+(c.did||[]).join()+(c.mails||[]).map(m=>m.to).join()).toLowerCase().includes(S.q.toLowerCase());
+  if (d) return `<button class="card done" data-a="sel" data-v="${c.id}" style="${hit?'opacity:.3':''}"><div class="w">${ic('ok',13,2.4)} ${d.at}</div><div class="t">${esc(c.title)}</div><div class="r">${esc(c.result)}</div></button>`;
+  return `<button class="card ${c.due} ${S.sel===c.id?'sel':''}" data-a="sel" data-v="${c.id}" style="${hit?'opacity:.3':''}"><div class="w">${ic('clock',12)} ${esc(c.when)}</div><div class="t">${esc(c.title)}</div><div class="go">${ic('bolt',12)} ${esc(c.go)}</div></button>`;
+}
+
+function detail(c){
+  const d = S.done[c.id];
+  const run = S.running===c.id;
+  return `<div class="detail ${c.due}">
+    <div class="dm"><span class="st">${STEPS[c.col]}</span><span class="due">${ic('clock',12)} ${esc(c.when)}</span><span>${esc(c.lead)}</span></div>
+    <h3>${esc(c.title)}</h3>
+    <div class="flow">${c.flow.map((f,i)=>`${i?'<i>→</i>':''}<span>${esc(f)}</span>`).join('')}</div>
+    <div class="dg">
+      <div class="box"><div class="bt">해 둔 일</div>${c.did.map(x=>`<div class="chk">${ic('ok',17,2.4)}<span>${esc(x)}</span></div>`).join('')}</div>
+      <div class="box"><div class="bt">누르면 실행</div>${c.steps.map((x,i)=>`<div class="num"><b>${i+1}</b><span>${esc(x)}</span></div>`).join('')}</div>
+    </div>
+    ${c.docs.length?`<div class="docs">${c.docs.map((x,i)=>`<button class="doc" data-a="doc" data-v="${c.id}|${i}"><span class="k ${x.kind}">${x.kind.toUpperCase()}</span><span><span class="l">${esc(x.label)}</span>${x.internal?'<span class="in">내부</span>':''}<div class="f">${esc(x.file)}</div></span></button>`).join('')}</div>`:''}
+    ${c.mails&&c.mails.length?`<div class="mails">${c.mails.map((m,i)=>`<button class="mail ${d?'sent':''}" data-a="mail" data-v="${c.id}|${i}">${ic(m.addr==='linkedin'||c.chan==='in'?'in':'mail',14)}<b>${esc(m.to)}</b><span class="s">${esc(m.subj)}</span>${m.attach&&m.attach.length?`<span class="a">첨부 ${m.attach.map(k=>esc(c.docs[k].label)).join(', ')}</span>`:''}</button>`).join('')}</div>`:''}
+    ${d ? `<div class="donebar">${ic('ok',16,2.4)} ${d.at} · ${esc(c.done)} · ${esc(c.result)}<button class="u" data-a="undo" data-v="${c.id}">되돌리기</button></div>`
+        : `<div class="df"><span class="lk">${STEPS[c.col]} 전체 ${ic('arrow',13)}</span>${c.value?`<span class="val">${esc(c.value)}</span>`:''}<span class="sp"></span><span class="prog" id="prog"></span>
+            <button class="big" data-a="go" data-v="${c.id}" ${run?'disabled':''}>${ic('bolt',15)} ${run?'처리 중…':esc(c.go)}<span class="kb"><span>⌘</span><span>↵</span></span></button>${c.alt?`<button class="alt" data-a="go" data-v="${c.id}">${esc(c.alt)}</button>`:''}</div>`}
+  </div>`;
+}
+
+function board(){
+  return `<section class="board">
+    <div class="bh"><div></div>${STEPS.map((s,i)=>`<div><small>${i+1}</small> ${s}</div>`).join('')}</div>
+    ${ROWS.map(r=>{
+      const cs = CARDS.filter(c=>c.row===r.id);
+      const open = cs.find(c=>c.id===S.sel);
+      const left = cs.filter(c=>!S.done[c.id]).length;
+      const autoN = DONE.filter(x=>x[2]===({us:'미국',gcc:'중동',sea:'동남아',kr:'국내'})[r.id]).length;
+      return `<div class="row"><div class="rh"><b>${r.name}</b><div class="s">${r.sub}</div><div class="m">${r.meta}</div>${left?`<span class="chip">정할 것 ${left}</span>`:''}</div>
+        ${STEPS.map((_,ci)=>`<div class="cell">${cs.filter(c=>c.col===ci).map(card).join('')}${ci===0&&autoN?`<div class="auto">${ic('robot',12)} 자동 ${autoN}</div>`:''}</div>`).join('')}
+        ${open?detail(open):''}</div>`;
+    }).join('')}
+  </section>`;
+}
+
+function doneView(){
+  const mine = Object.entries(S.done).map(([id,d])=>[d.at, `${C(id).title} → ${C(id).done}`, ROWS.find(r=>r.id===C(id).row).name.split(' · ')[0], STEPS[C(id).col], '승인함']);
+  const all = mine.reverse().concat(DONE);
+  return `<div class="split"><section class="list">${all.map(x=>`<div class="li"><div class="tm">${x[0]}</div><div><div class="x">${esc(x[1])}</div><div class="y"><span>${x[2]}</span><span>${x[3]}</span>${x[4]?`<em>${x[4]}</em>`:''}</div></div></div>`).join('')}</section>
+    <section class="auto2"><h4>${ic('bolt',15)} 자동 위임</h4>${AUTO.map((a,i)=>`<button class="tg ${S.auto[i]?'on':''}" data-a="auto" data-v="${i}"><span class="sw"></span><span><b>${a[0]}</b><small>${a[1]}</small></span></button>`).join('')}</section></div>`;
+}
+
+function render(){
+  fx();
+  $('#main').innerHTML = hero() + (S.tab==='approve' ? board() : doneView());
+}
+
+/* 문서 미리보기 */
+function docView(x){ const s = x.spec(); return x.kind==='xlsx' ? sheetHtml(s) : s.slides ? carouselHtml(s) : paperHtml(s); }
+function modal(h){ $('#modal').innerHTML = `<div class="mb" data-a="close"></div><div class="mw">${h}</div>`; $('#modal').classList.add('on'); }
+
+async function run(id){
+  const c = C(id); if (S.running) return;
+  S.running = id; render();
+  for (const x of c.docs){ const p = $('#prog'); if (p) p.textContent = `${x.file} 만드는 중`; await makeBytes(x); }
+  for (const m of (c.mails||[])){ const p = $('#prog'); if (p) p.textContent = `${m.to} ${c.chan==='in'?'게시':'발송'} 중`; await new Promise(r=>setTimeout(r,280)); }
+  S.done[id] = { at: now() }; S.running = null;
+  const next = pending()[0]; S.sel = next ? next.id : id;
+  render(); toast(`${c.title} · ${c.go}`, id);
+}
+
+const A = {
+  tab: v => { S.tab = v; render(); },
+  sel: v => { S.sel = S.sel===v ? null : v; render(); },
+  go: v => run(v),
+  undo: v => { delete S.done[v]; S.sel = v; $('#toast').classList.remove('on'); render(); },
+  doc: v => { const [id,i] = v.split('|'); const x = C(id).docs[+i];
+    modal(`<div class="mh"><span class="k ${x.kind}">${x.kind.toUpperCase()}</span><b>${esc(x.label)}</b><span style="color:var(--ink-3);font-size:12px">${esc(x.file)}</span><span class="sp"></span><button class="sbtn" data-a="dl" data-v="${v}">${ic('dl',13)} 파일 받기</button><button class="ib" data-a="close">${ic('x',17)}</button></div><div class="docmodal">${docView(x)}</div>`); },
+  dl: async v => { const [id,i] = v.split('|'); const x = C(id).docs[+i]; toast('만드는 중…'); download(x.file, await makeBytes(x), x.kind); },
+  mail: v => { const [id,i] = v.split('|'); const c = C(id), m = c.mails[+i]; const li = m.addr==='linkedin'||c.chan==='in';
+    modal(`<div class="mh">${ic(li?'in':'mail',17)}<b>${esc(m.subj)}</b><span class="sp"></span><button class="ib" data-a="close">${ic('x',17)}</button></div>
+    <div class="mailv"><table><tr><th>${li?'게시·발송':'받는 사람'}</th><td>${esc(m.to)}${m.addr&&m.addr!=='linkedin'?` &lt;${esc(m.addr)}&gt;`:''}</td></tr><tr><th>보내는 사람</th><td>${li?'Cheonil International Logistics · LinkedIn':'한지후 · 수출영업 (가명)'}</td></tr>${m.attach&&m.attach.length?`<tr><th>첨부</th><td>${m.attach.map(k=>esc(c.docs[k].file)).join(', ')}</td></tr>`:''}</table><div class="mbody">${esc(m.body)}</div></div>`); },
+  close: () => { $('#modal').classList.remove('on'); $('#modal').innerHTML=''; },
+  auto: v => { S.auto[+v] = !S.auto[+v]; render(); },
+};
+document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; e.preventDefault(); A[t.dataset.a](t.dataset.v); });
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') A.close();
+  if ((e.metaKey||e.ctrlKey) && e.key==='Enter' && S.sel && !S.done[S.sel] && S.tab==='approve'){ e.preventDefault(); run(S.sel); }
+  if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); $('#q').focus(); }
+});
+document.addEventListener('input', e => { if (e.target.id==='q'){ S.q = e.target.value.trim(); render(); } });
+
+async function liveFx(){
+  try { const j = await (await fetch('https://open.er-api.com/v6/latest/KRW')).json();
+    if (j && j.rates){ FX.USD = 1/j.rates.USD; FX.CNY = 1/j.rates.CNY; FX.src = '실시간'; FX.live = true; fx(); } } catch(e){}
+}
+rail(); render(); liveFx();
+</script>
+</body></html>
